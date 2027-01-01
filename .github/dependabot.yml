@@ -1,0 +1,10 @@
+version: 2
+updates:
+  # Suggests library updates once a month. Nothing changes until you merge it.
+  - package-ecosystem: npm
+    directory: /
+    schedule: { interval: monthly }
+    # A bad release is usually caught within days, so wait a week.
+    cooldown: { default-days: 7 }
+    groups:
+      all: { patterns: ["*"] }
