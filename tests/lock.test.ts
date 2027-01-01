@@ -39,9 +39,9 @@ test("changing the allowed account cuts off old passes", async () => {
   assert.equal((await rpc(env, token, "tools/list")).status, 403);
 });
 
-test("a missing or odd setting never lets anyone in", () => {
+test("a missing or odd setting never lets anyone in", async () => {
   for (const allowed of [undefined, "", "abc"]) {
-    for (const id of [undefined, "", "abc", "undefined"]) assert.equal(isOwner(id, { ALLOWED_GITHUB_ID: allowed } as never), false);
+    for (const id of [undefined, "", "abc", "undefined"]) assert.equal(await isOwner({ signIn: "github", id }, { ALLOWED_GITHUB_ID: allowed, GITHUB_CLIENT_ID: "a", GITHUB_CLIENT_SECRET: "b" } as never), false);
   }
 });
 

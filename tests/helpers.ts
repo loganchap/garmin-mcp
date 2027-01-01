@@ -53,7 +53,7 @@ export interface Call {
 }
 
 /** Replace the internet. `garmin` answers data requests; GitHub signs in as `githubId`. */
-export function fakeInternet(options: { githubId?: number; githubToken?: object; garmin?: (url: URL) => Response } = {}) {
+export function fakeInternet(options: { githubId?: number; githubToken?: object; google?: object; garmin?: (url: URL) => Response } = {}) {
   const calls: Call[] = [];
   globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
     const request = new Request(input as RequestInfo, init);
@@ -61,6 +61,8 @@ export function fakeInternet(options: { githubId?: number; githubToken?: object;
     calls.push({ method: request.method, url, authorization: request.headers.get("authorization") });
     if (url.href === "https://github.com/login/oauth/access_token") return Response.json(options.githubToken ?? { access_token: "github-token" });
     if (url.href === "https://api.github.com/user") return Response.json({ id: options.githubId ?? OWNER });
+    if (url.href === "https://oauth2.googleapis.com/token") return Response.json({ access_token: "google-token" });
+    if (url.href === "https://openidconnect.googleapis.com/v1/userinfo") return Response.json(options.google ?? { email: "Owner@example.com", email_verified: true });
     if (url.pathname.endsWith("/personal-api-key/token")) return new Response("garmin-token");
     if (url.host === "personal.connectapi.garmin.com" && options.garmin) return options.garmin(url);
     throw new Error(`Unexpected request to ${url.href}`);
@@ -96,7 +98,7 @@ export async function startSignIn(env: TestEnv) {
   const handle = consentHtml.match(/name="handle" value="([^"]+)"/)?.[1] ?? "";
   const consentCookie = cookiesFrom(consent);
   const approve = (cookie = consentCookie, decision = "approve") =>
-    send(env, `/authorize?${query}`, { ...form({ handle, decision }), headers: { cookie } });
+    send(env, `/authorize?${query}`, { ...form({ handle, decision: decision === "approve" ? "github" : decision }), headers: { cookie } });
   return { client_id, verifier, consent, consentHtml, approve };
 }
 
@@ -105,9 +107,10 @@ export async function comeBackFromGithub(env: TestEnv, approved: Response, cooki
   return send(env, `/callback?code=github-code&state=${github.searchParams.get("state")}`, { headers: { cookie } });
 }
 
-export async function signIn(env: TestEnv): Promise<string> {
+export async function signIn(env: TestEnv, method = "github"): Promise<string> {
   const flow = await startSignIn(env);
-  const back = await comeBackFromGithub(env, await flow.approve());
+  const approved = await flow.approve(undefined, method);
+  const back = await comeBackFromGithub(env, approved);
   const code = new URL(back.headers.get("location") ?? "").searchParams.get("code") ?? "";
   const response = await send(env, "/token", form({
     grant_type: "authorization_code",

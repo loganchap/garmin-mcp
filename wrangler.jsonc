@@ -1,0 +1,19 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "garmin-mcp",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-01",
+  // Lets the OAuth library safely look up the app that is asking for access.
+  "compatibility_flags": ["global_fetch_strictly_public"],
+  "workers_dev": true,
+  "preview_urls": false,
+  // Remembers sign-ins. The first deploy creates it.
+  "kv_namespaces": [{ "binding": "OAUTH_KV" }],
+  "vars": {
+    // Only if you sign in with GitHub: your GitHub ID number. Find it at
+    // https://api.github.com/users/YOUR_NAME
+    "ALLOWED_GITHUB_ID": "",
+    // Your time zone.
+    "TIMEZONE": "America/Denver"
+  }
+}

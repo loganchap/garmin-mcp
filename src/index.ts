@@ -8,10 +8,10 @@ import { createServer } from "./server.ts";
 const DAY = 86_400;
 
 const mcp = {
-  fetch(request: Request, env: Env, ctx: ExecutionContext) {
+  async fetch(request: Request, env: Env, ctx: ExecutionContext) {
     const { auth, props } = ctx as unknown as OAuthResourceContext<Props>;
-    // Checked again on every request, so changing ALLOWED_GITHUB_ID takes effect at once.
-    if (!isOwner(props?.githubId, env)) return new Response("Forbidden", { status: 403 });
+    // Checked again on every request, so changing a sign-in setting takes effect at once.
+    if (!(await isOwner(props, env))) return new Response("Forbidden", { status: 403 });
     if (!auth.scope.includes(SCOPE)) return insufficientScope(auth, [SCOPE]);
     return createMcpHandler(() => createServer(env)).fetch(request);
   },

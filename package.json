@@ -11,6 +11,9 @@
     "test": "node --import ./tests/setup.ts --test tests/*.test.ts",
     "github-id": "wrangler secret put GITHUB_CLIENT_ID",
     "github-secret": "wrangler secret put GITHUB_CLIENT_SECRET",
+    "google-id": "wrangler secret put GOOGLE_CLIENT_ID",
+    "google-secret": "wrangler secret put GOOGLE_CLIENT_SECRET",
+    "google-email": "wrangler secret put ALLOWED_GOOGLE_EMAIL",
     "garmin-key": "wrangler secret put GARMIN_API_KEY"
   },
   "dependencies": {
